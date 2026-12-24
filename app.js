@@ -4,7 +4,7 @@ const btnRender = document.getElementById("btn-render");
 const btnDownload = document.getElementById("btn-download");
 const logEl = document.getElementById("log");
 
-const CACHE_KEY = "starlit_roses_gui_gui_frames_v1";
+const CACHE_KEY = "starlit_roses_gui_gui_anim_v2";
 
 function log(msg) {
   console.log(msg);
@@ -16,12 +16,15 @@ function setStatus(msg) { statusEl.textContent = msg; }
 async function main() {
   const cached = localStorage.getItem(CACHE_KEY);
   if (cached) {
-    const frames = JSON.parse(cached);
-    playFrames(frames);
-    setStatus("Загружено из кэша ❤️");
-    enableButtons(frames);
-    log("Кэш найден — рендер не нужен.");
-    return;
+    try {
+      const frames = JSON.parse(cached);
+      if (Array.isArray(frames) && frames.length) {
+        playFrames(frames);
+        setStatus("Загружено из кэша ❤️");
+        enableButtons(frames);
+        return;
+      }
+    } catch (e) {}
   }
 
   setStatus("Загрузка Python-среды…");
@@ -36,7 +39,6 @@ async function main() {
   const renderCode = await (await fetch("render.py")).text();
   pyodide.FS.writeFile("/home/pyodide/render.py", renderCode);
 
-  // шрифт
   try {
     const fontResp = await fetch("NotoSansSC-Regular.otf");
     const fontBuf = await fontResp.arrayBuffer();
@@ -75,29 +77,48 @@ function playFrames(frames) {
     canvas.id = "anim";
     canvas.style.maxWidth = "100%";
     canvas.style.borderRadius = "10px";
+    canvas.style.display = "block";
     document.querySelector(".stage").appendChild(canvas);
   }
-  canvas.width = 540;
-  canvas.height = 960;
+  const W = 540, H = 960;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext("2d");
+
+  // Предзагрузка картинок
+  const imgs = frames.map((b64) => {
+    const im = new Image();
+    im.src = "data:image/png;base64," + b64;
+    return im;
+  });
+
   let i = 0;
-  let last = performance.now();
-  const fps = 18;
+  let last = 0;
+  const FPS = 24;             // скорость проигрывания — 60 кадров за 2.5 сек
+  const stepMs = 1000 / FPS;
 
   function draw(now) {
-    if (now - last >= 1000 / fps) {
-      const img = new Image();
-      img.src = "data:image/png;base64," + frames[i];
-      img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    if (!last) last = now;
+    if (now - last >= stepMs) {
+      const img = imgs[i];
+      if (img && img.complete) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(img, 0, 0, W, H);
+      }
       i++;
       last = now;
-      if (i >= frames.length) {
-        // цикл — либо один раз: замени на `return;`
-        i = 0;
+      if (i >= imgs.length) {
+        // финальный кадр — стоп
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(imgs[imgs.length - 1], 0, 0, W, H);
+        cancelAnimationFrame(rafId);
+        rafId = null;
+        return;
       }
     }
     rafId = requestAnimationFrame(draw);
   }
+
   if (rafId) cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(draw);
 }
