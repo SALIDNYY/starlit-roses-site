@@ -2,9 +2,6 @@ import base64
 import io
 import os
 
-os.environ["SDL_VIDEODRIVER"] = "dummy"
-os.environ["SDL_AUDIODRIVER"] = "dummy"
-
 import pygame
 import starlit_roses as sr
 
@@ -12,7 +9,18 @@ FONT_PATH = "/home/pyodide/NotoSansSC-Regular.otf"
 TEXT_CN = "我的乖乖 Gui gui❤️"
 
 
-def _load_font(size: int):
+def _init_display() -> None:
+    """Инициализация pygame под Pyodide (без dummy-драйвера)."""
+    pygame.init()
+    try:
+        pygame.display.set_mode((1, 1))
+    except Exception:
+        # В Pyodide/emscripten дисплей может быть недоступен — это нормально,
+        # Surface всё равно создаётся через pygame.Surface.
+        pass
+
+
+def _load_font(size: int) -> pygame.font.Font:
     if os.path.isfile(FONT_PATH):
         try:
             return pygame.font.Font(FONT_PATH, size)
@@ -49,8 +57,7 @@ def render_png(width: int = 540, height: int = 960) -> str:
     sr.SPARKLES = 12
     sr.MAX_SAMPLE_PIXELS = 900_000
 
-    pygame.init()
-    pygame.display.set_mode((1, 1))
+    _init_display()
 
     painter = sr.Painter(width, height)
     surface = painter.draw()
