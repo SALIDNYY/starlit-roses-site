@@ -31,7 +31,7 @@ async function main() {
 
   log("Установка пакетов…");
   setStatus("Установка пакетов…");
-  await pyodide.loadPackage(["numpy", "pygame"]);
+  await pyodide.loadPackage(["numpy", "pygame-ce"]);
 
   log("Загрузка starlit_roses.py…");
   setStatus("Загрузка скрипта…");
