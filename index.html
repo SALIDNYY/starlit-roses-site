@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For Gui gui ❤️ — Starlit Roses</title>
+  <meta name="description" content="Моей родной Gui gui ❤️ — звёздный букет роз">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="badge">❤️</div>
+      <h1>For Gui gui</h1>
+      <p class="cn">我的乖乖 Gui gui ❤️</p>
+      <p class="sub">Звёздный букет роз, собранный из букв и света</p>
+    </header>
+
+    <section class="stage">
+      <img id="result" alt="Starlit Roses for Gui gui" hidden>
+      <div id="status" class="status">Loading Python…</div>
+    </section>
+
+    <div class="controls">
+      <button id="btn-render" disabled>Перерисовать</button>
+      <button id="btn-download" disabled>Скачать PNG</button>
+    </div>
+
+    <section class="dedication">
+      <p class="cn-big">我的乖乖 Gui gui ❤️</p>
+      <p class="ru">Моей родной Gui gui ❤️</p>
+    </section>
+
+    <details class="log">
+      <summary>Лог</summary>
+      <pre id="log"></pre>
+    </details>
+
+    <footer>
+      <p>Made with ❤️ for Gui gui</p>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
